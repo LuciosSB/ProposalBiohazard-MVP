@@ -4,23 +4,28 @@ using UnityEngine;
 public class PlayerMovement : MonoBehaviour
 {
     public float speed = 8f;
-    public float dashSpeed = 24f;
+    public float baseDashSpeed = 24f; // Velocidade base do dash
     public float dashDuration = 0.2f;
     public float dashCooldown = 0.5f;
+    public float dashEnergyCost = 20f; // Quanto custa cada dash
 
     private Rigidbody rb;
     private Vector3 movement;
     private bool isDashing = false;
     private bool canDash = true;
 
-    // Referência à câmara principal do jogo
     private Camera mainCamera;
+    
+    // A nossa ligação com a Ficha de RPG!
+    private PlayerStats stats; 
 
     void Start()
     {
         rb = GetComponent<Rigidbody>();
-        // A Unity deteta automaticamente a câmara que o jogador está a ver
         mainCamera = Camera.main;
+        
+        // O script procura o PlayerStats que está no próprio Bean
+        stats = GetComponent<PlayerStats>(); 
     }
 
     void Update()
@@ -30,27 +35,29 @@ public class PlayerMovement : MonoBehaviour
         float moveX = Input.GetAxisRaw("Horizontal");
         float moveZ = Input.GetAxisRaw("Vertical");
 
-        // --- CÁLCULO DE MOVIMENTO RELATIVO À CÂMARA ---
-
-        // 1. Pega a direção para onde a câmara olha (Frente) e a direita dela
         Vector3 camForward = mainCamera.transform.forward;
         Vector3 camRight = mainCamera.transform.right;
 
-        // 2. Zera o eixo Y para o personagem não tentar voar ou afundar no chão
         camForward.y = 0;
         camRight.y = 0;
 
-        // 3. Normaliza para manter a velocidade igual em todas as direções
         camForward = camForward.normalized;
         camRight = camRight.normalized;
 
-        // 4. Multiplica as direções da câmara pelos nossos inputs (WASD)
         movement = (camForward * moveZ + camRight * moveX).normalized;
 
         // --- GATILHO DO DASH ---
         if (Input.GetKeyDown(KeyCode.Space) && canDash && movement != Vector3.zero)
         {
-            StartCoroutine(DashRoutine());
+            // Pede para o PlayerStats gastar a energia. Se der certo (true), ele faz o dash!
+            if (stats.UseEnergy(dashEnergyCost))
+            {
+                StartCoroutine(DashRoutine());
+            }
+            else
+            {
+                Debug.Log("Sem energia Simbiótica para o Dash!");
+            }
         }
     }
 
@@ -58,7 +65,9 @@ public class PlayerMovement : MonoBehaviour
     {
         if (isDashing)
         {
-            rb.MovePosition(rb.position + movement * dashSpeed * Time.fixedDeltaTime);
+            // Ele pega o multiplicador: Ladino (1.5x) vai longe, Tanque (0.4x) não sai quase do lugar.
+            float currentDashSpeed = baseDashSpeed * stats.GetDashSpeedMultiplier();
+            rb.MovePosition(rb.position + movement * currentDashSpeed * Time.fixedDeltaTime);
         }
         else
         {

@@ -71,4 +71,41 @@ public class PlayerStats : MonoBehaviour
             default: return 2; // Híbrido normal
         }
     }
+
+    // --- SISTEMA DE DANO E DEFESA ---
+    public void TakeDamage(int damageAmount)
+    {
+        // Vai buscar o script de combate para saber se estamos a defender
+        PlayerCombat combat = GetComponent<PlayerCombat>();
+        
+        if (combat != null && combat.isBlocking)
+        {
+            int defLevel = GetDefenseLevel();
+            
+            // Lógica simples: Tanque (Nível 3) bloqueia tudo. Ladino (Nível 1) leva o dano todo. Híbrido (Nível 2) leva metade.
+            if (defLevel == 3)
+            {
+                Debug.Log("Bloqueio Impenetrável! 0 de Dano.");
+                return; // Sai da função sem tirar vida
+            }
+            else if (defLevel == 2)
+            {
+                Debug.Log("Bloqueio Parcial!");
+                damageAmount = Mathf.Max(1, damageAmount / 2); // Reduz o dano a metade (mínimo 1)
+            }
+            else
+            {
+                Debug.Log("A defesa do Ladino quebrou!");
+            }
+        }
+
+        currentHealth -= damageAmount;
+        Debug.Log("Caeté sofreu dano! Vida restante: " + currentHealth);
+
+        if (currentHealth <= 0)
+        {
+            Debug.Log("Game Over! (O Caeté morreu)");
+            // Aqui entra a lógica de voltar para a base depois
+        }
+    }
 }
