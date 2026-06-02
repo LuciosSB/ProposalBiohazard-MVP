@@ -21,7 +21,7 @@ public class PlayerCombat : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetMouseButton(1) || Input.GetKey(KeyCode.E))
+        if (Input.GetMouseButton(1) || Input.GetKey(KeyCode.F))
         {
             isBlocking = true;
             rend.material.color = Color.blue;
@@ -33,7 +33,7 @@ public class PlayerCombat : MonoBehaviour
             rend.material.color = originalColor;
         }
 
-        if ((Input.GetMouseButtonDown(0) || Input.GetKeyDown(KeyCode.F)) && !isAttacking && !isBlocking)
+        if (Input.GetMouseButtonDown(0) && !isAttacking && !isBlocking)
         {
             Debug.Log("Pancada!");
             StartCoroutine(AttackRoutine());

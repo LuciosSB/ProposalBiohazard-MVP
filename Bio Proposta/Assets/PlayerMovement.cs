@@ -14,6 +14,8 @@ public class PlayerMovement : MonoBehaviour
     private bool isDashing = false;
     private bool canDash = true;
 
+    public bool IsDashing => isDashing;
+
     private Camera mainCamera;
     
     // A nossa ligação com a Ficha de RPG!
@@ -22,6 +24,7 @@ public class PlayerMovement : MonoBehaviour
     void Start()
     {
         rb = GetComponent<Rigidbody>();
+        rb.collisionDetectionMode = CollisionDetectionMode.Continuous;
         mainCamera = Camera.main;
         
         // O script procura o PlayerStats que está no próprio Bean
@@ -47,7 +50,7 @@ public class PlayerMovement : MonoBehaviour
         movement = (camForward * moveZ + camRight * moveX).normalized;
 
         // --- GATILHO DO DASH ---
-        if (Input.GetKeyDown(KeyCode.Space) && canDash && movement != Vector3.zero)
+        if (Input.GetKeyDown(KeyCode.LeftShift) && canDash && movement != Vector3.zero)
         {
             // Pede para o PlayerStats gastar a energia. Se der certo (true), ele faz o dash!
             if (stats.UseEnergy(dashEnergyCost))
